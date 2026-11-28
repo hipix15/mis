@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>МЕДИС — медицинская система</title>
+  <script>
+    (() => {
+      const mode = localStorage.getItem("themeMode") || "auto";
+      const savedTheme = localStorage.getItem("theme");
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = mode === "manual" && savedTheme
+        ? savedTheme
+        : (systemDark ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="mis.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <!-- Боковое меню -->
+    <nav class="side" id="side">
+      <a class="logo" href="#">
+        <span class="plus">+</span>
+        <span>МЕДИС</span>
+      </a>
+
+      <a class="nav-btn active" href="#homePage" data-page="home">🏠 Главная</a>
+      <a class="nav-btn" href="#patientsPage" data-page="patients">👩🏻 Пациенты</a>
+      <a class="nav-btn" href="#appointmentsPage" data-page="appointments">⏳ Приёмы</a>
+      <a class="nav-btn" href="#prescriptionsPage" data-page="prescriptions">💊Назначения</a>
+
+      <div class="side-heart">♡</div>
+    </nav>
+
+    <div class="shade" id="shade"></div>
+
+    <!-- Основная часть -->
+    <main class="main">
+
+      <header class="top">
+        <button class="hamb" id="hamb" aria-label="Открыть меню">
+          <span></span><span></span><span></span>
+        </button>
+
+        <div>
+          <h1>Медицинская информационная система</h1>
+          <p class="sub">Управление пациентами, приёмами и назначениями</p>
+        </div>
+
+        <div class="top-tools">
+          <div class="settings">
+            <label for="themeSelect">Тема</label>
+            <select id="themeSelect">
+              <option value="light">Светлая</option>
+              <option value="dark">Тёмная</option>
+              <option value="blue">Голубая</option>
+            </select>
+          </div>
+          <div class="settings">
+            <label for="colorPicker">Цвет</label>
+            <input type="color" id="colorPicker" value="#168d9d" title="Акцентный цвет">
+          </div>
+          <button class="user">
+            <span class="user-pic">●</span> Администратор⌄
+          </button>
+        </div>
+      </header>
+
+      <!-- Поиск -->
+      <div class="search">
+        <label for="search">⌕</label>
+        <input id="search" type="search" placeholder="Поиск пациента, врача или услуги...">
+      </div>
+
+      <!-- Счётчики -->
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-ico">👩🏻</span>
+          <div>
+            <p>Пациенты</p>
+            <strong id="patientCount">15</strong>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="stat-ico">⏳</span>
+          <div>
+            <p>Приёмы</p>
+            <strong id="appointmentCount">15</strong>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="stat-ico">💊</span>
+          <div>
+            <p>Назначения</p>
+            <strong id="prescriptionCount">15</strong>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="stat-ico heart">💃🏻</span>
+          <div>
+            <p>Активные пациенты</p>
+            <strong id="activeCount">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="work">
+
+        <div class="content">
+
+          <!-- Главная страница -->
+          <div class="panel" id="homePage">
+            <div class="panel-head">
+              <h2>▦ Последние приёмы</h2>
+              <a class="link" href="#appointmentsPage" data-page="appointments">Все приёмы →</a>
+            </div>
+
+            <!-- Фильтры -->
+            <form class="filters" id="filters">
+
+              <div class="field">
+                <label for="status">Статус приёма</label>
+                <select id="status">
+                  <option value="">Все статусы</option>
+                  <option>Завершён</option>
+                  <option>Запланирован</option>
+                </select>
+              </div>
+
+              <fieldset class="field checks">
+                <legend>Приоритет</legend>
+                <label><input type="checkbox" name="priority" value="Высокий"> Высокий</label>
+                <label><input type="checkbox" name="priority" value="Обычный"> Обычный</label>
+              </fieldset>
+
+              <fieldset class="field view">
+                <legend>Вид</legend>
+                <label><input type="radio" name="view" value="table" checked> Таблица</label>
+                <label><input type="radio" name="view" value="cards"> Карточки</label>
+              </fieldset>
+
+              <button class="btn light" type="reset">Сбросить</button>
+            </form>
+
+            <!-- Таблица приёмов -->
+            <div class="table-wrap" id="tableWrap">
+              <table class="table">
+                <caption>Список последних приёмов пациентов</caption>
+                <thead>
+                  <tr>
+                    <th><button class="sort" data-sort="patient">Пациент ↕</button></th>
+                    <th><button class="sort" data-sort="doctor">Врач ↕</button></th>
+                    <th>Жалоба</th>
+                    <th><button class="sort" data-sort="date">Дата ↕</button></th>
+                    <th>Статус</th>
+                  </tr>
+                </thead>
+                <tbody id="appointmentRows"></tbody>
+              </table>
+            </div>
+
+            <div class="cards hidden" id="appointmentCards"></div>
+          </div>
+
+          <!-- Страница пациентов -->
+          <div class="panel hidden" id="patientsPage">
+            <div class="panel-head">
+              <h2>♟ Пациенты</h2>
+              <span class="count">Все пациенты</span>
+            </div>
+            <div class="cards" id="patientCards"></div>
+          </div>
+
+          <!-- Страница приёмов -->
+          <div class="panel hidden" id="appointmentsPage">
+            <div class="panel-head">
+              <h2>▦ Все приёмы</h2>
+              <span class="count">История приёмов</span>
+            </div>
+            <div class="cards" id="allAppointmentCards"></div>
+          </div>
+
+          <!-- Страница назначений -->
+          <div class="panel hidden" id="prescriptionsPage">
+            <div class="panel-head">
+              <h2>♧ Назначения</h2>
+              <span class="count">Все назначения</span>
+            </div>
+            <div class="cards" id="prescriptionCards"></div>
+          </div>
+
+        </div>
+
+        <!-- Правая колонка -->
+        <aside class="right">
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>⏳ Ближайшие приёмы</h2>
+            </div>
+            <div class="soon" id="soon"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>💊 Последние назначения</h2>
+            </div>
+            <div class="last" id="lastRx"></div>
+          </div>
+
+          <div class="note">
+            <strong>Важно</strong>
+            <p>Это учебные демонстрационные данные.</p>
+          </div>
+
+        </aside>
+      </div>
+
+      <footer class="foot">
+        <span>МЕДИС · Учебный проект</span>
+        <span>© 2026</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Окно с информацией -->
+  <div class="modal-bg hidden" id="modalBg">
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <div class="modal-head">
+        <h2 id="modalTitle">Подробная информация</h2>
+        <button class="close" id="closeModal">×</button>
+      </div>
+
+      <div class="modal-text" id="modalText"></div>
+
+      <div class="modal-foot">
+        <button class="btn" id="okModal">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="mis-app.js"></script>
+</body>
+</html>
